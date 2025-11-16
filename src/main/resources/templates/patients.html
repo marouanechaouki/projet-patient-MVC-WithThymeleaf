@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="template1">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
+</head>
+<body>
+<div layout:fragment="content1">
+<div class="container mt-2">
+    <div class="card">
+        <div class="card-header"> List of patient</div>
+        <div class="card-body">
+            <form method="get" th:action="@{patient}">
+                <label>Keyword</label>
+                <input type="text" name="keyword" th:value="${keyword}"></input>
+                <button type="submit" class="btn btn-primary">Chercher</button>
+            </form>
+            <table class="table">
+                <thead>
+                <th>id</th><th>Nom</th><th>Date de naissance</th><th>Malade</th><th>Score</th>
+                </thead>
+                <tbody>
+                <tr th:each="p:${listePatients}">
+                    <td th:text="${p.id}"> </td>
+                    <td th:text="${p.name}"> </td>
+                    <td th:text="${p.dateOfBirth}"> </td>
+                    <td th:text="${p.malade}"> </td>
+                    <td th:text="${p.score}"> </td>
+                    <td sec:authorize="hasAuthority('ADMIN')">
+                        <a onclick="return confirm ('Etes vous sure ?')" class="btn btn-danger" th:href="@{delete(id=${p.id},keyword=${keyword},page=${currentPage})}">
+                            Delete
+                        </a>
+                    </td>
+                    <td sec:authorize="hasAuthority('ADMIN')">
+                        <a  class="btn btn-success" th:href="@{editPatient(id=${p.id},keyword=${keyword},page=${currentPage})}">
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <ul class="nav nav-bar-toggle-icon">
+                <li th:each="page,status:${pages}" class="ms-2" >
+                    <a th:text="${status.index}"
+                       th:class="${status.index==currentPage?'btn btn-info':'btn btn-outline-info'}"
+                       th:href="@{patient(page=${status.index},keyword=${keyword})}"
+                    ></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>
